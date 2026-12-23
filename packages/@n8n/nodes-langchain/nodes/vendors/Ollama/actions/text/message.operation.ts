@@ -1,3 +1,5 @@
+import { AiConfig } from '@n8n/config';
+import { Container } from '@n8n/di';
 import type { Tool } from '@langchain/core/tools';
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
 import { accumulateTokenUsage, requestPath, updateDisplayOptions } from 'n8n-workflow';
@@ -378,6 +380,7 @@ const displayOptions = {
 export const description = updateDisplayOptions(displayOptions, properties);
 
 export async function execute(this: IExecuteFunctions, i: number): Promise<INodeExecutionData[]> {
+	const { timeout } = Container.get(AiConfig);
 	const model = this.getNodeParameter('modelId', i, '', { extractValue: true }) as string;
 	const messages = this.getNodeParameter('messages.values', i, []) as OllamaMessage[];
 	const simplify = this.getNodeParameter('simplify', i, true) as boolean;
@@ -410,6 +413,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 
 	let response: OllamaChatResponse = await apiRequest.call(this, 'POST', requestPath`/api/chat`, {
 		body,
+		timeout,
 	});
 
 	if (response.prompt_eval_count != null || response.eval_count != null) {
@@ -460,6 +464,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 
 		response = await apiRequest.call(this, 'POST', requestPath`/api/chat`, {
 			body: updatedBody,
+			timeout,
 		});
 
 		if (response.prompt_eval_count != null || response.eval_count != null) {

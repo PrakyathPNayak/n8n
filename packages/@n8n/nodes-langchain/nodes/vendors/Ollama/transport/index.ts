@@ -13,6 +13,8 @@ type RequestParameters = {
 	headers?: IDataObject;
 	body?: IDataObject | string;
 	qs?: IDataObject;
+	/** Milliseconds. Without it the shared HTTP client gives up after 5 minutes. */
+	timeout?: number;
 };
 
 export async function apiRequest(
@@ -21,7 +23,7 @@ export async function apiRequest(
 	endpoint: RequestPath,
 	parameters?: RequestParameters,
 ) {
-	const { body, qs } = parameters ?? {};
+	const { body, qs, timeout } = parameters ?? {};
 
 	const credentials = await this.getCredentials<{
 		apiKey?: string;
@@ -47,6 +49,7 @@ export async function apiRequest(
 		qs,
 		url: requestUrl`${credentials.baseUrl}${endpoint}`,
 		json: true,
+		...(timeout !== undefined && { timeout }),
 	};
 
 	return await this.helpers.httpRequestWithAuthentication.call(this, 'ollamaApi', options);

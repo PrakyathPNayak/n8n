@@ -1,3 +1,5 @@
+import { AiConfig } from '@n8n/config';
+import { Container } from '@n8n/di';
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
 import { requestPath, updateDisplayOptions } from 'n8n-workflow';
 
@@ -379,6 +381,7 @@ const displayOptions = {
 export const description = updateDisplayOptions(displayOptions, properties);
 
 export async function execute(this: IExecuteFunctions, i: number): Promise<INodeExecutionData[]> {
+	const { timeout } = Container.get(AiConfig);
 	const model = this.getNodeParameter('modelId', i, '', { extractValue: true }) as string;
 	const inputType = this.getNodeParameter('inputType', i, 'binary') as string;
 	const text = this.getNodeParameter('text', i, '') as string;
@@ -446,6 +449,7 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 
 	const response: OllamaChatResponse = await apiRequest.call(this, 'POST', requestPath`/api/chat`, {
 		body,
+		timeout,
 	});
 
 	if (simplify) {

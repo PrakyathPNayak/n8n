@@ -1,3 +1,5 @@
+import { AiConfig } from '@n8n/config';
+import { Container } from '@n8n/di';
 import type { IExecuteFunctions } from 'n8n-workflow';
 import { requestPath } from 'n8n-workflow';
 import type { MockInstance } from 'vitest';
@@ -11,6 +13,8 @@ import * as text from './actions/text';
 import type { OllamaChatResponse, OllamaMessage } from './helpers/interfaces';
 import * as transport from './transport';
 
+const AI_TIMEOUT = 3_600_000;
+
 describe('Ollama Node', () => {
 	const executeFunctionsMock = mockDeep<IExecuteFunctions>();
 	let apiRequestMock: MockInstance;
@@ -18,6 +22,9 @@ describe('Ollama Node', () => {
 
 	beforeEach(() => {
 		vi.resetAllMocks();
+		vi.mocked(Container.get).mockReturnValue(
+			Object.assign(new AiConfig(), { timeout: AI_TIMEOUT }),
+		);
 		apiRequestMock = vi.spyOn(transport, 'apiRequest');
 		getConnectedToolsMock = vi.spyOn(helpers, 'getConnectedTools');
 	});
@@ -77,6 +84,7 @@ describe('Ollama Node', () => {
 						num_predict: 1024,
 					},
 				},
+				timeout: AI_TIMEOUT,
 			});
 		});
 
@@ -181,6 +189,9 @@ describe('Ollama Node', () => {
 			]);
 			expect(mockTool.invoke).toHaveBeenCalledWith({ expression: '6 * 7' });
 			expect(apiRequestMock).toHaveBeenCalledTimes(2);
+			for (const [, , parameters] of apiRequestMock.mock.calls) {
+				expect(parameters.timeout).toBe(AI_TIMEOUT);
+			}
 		});
 
 		it('should handle tool execution errors gracefully', async () => {
@@ -285,6 +296,7 @@ describe('Ollama Node', () => {
 						stop: ['###', 'END', 'STOP'],
 					},
 				},
+				timeout: AI_TIMEOUT,
 			});
 		});
 
@@ -368,6 +380,7 @@ describe('Ollama Node', () => {
 						format: 'json',
 					},
 				},
+				timeout: AI_TIMEOUT,
 			});
 		});
 	});
@@ -435,6 +448,7 @@ describe('Ollama Node', () => {
 						num_predict: 512,
 					},
 				},
+				timeout: AI_TIMEOUT,
 			});
 		});
 
@@ -497,6 +511,7 @@ describe('Ollama Node', () => {
 					stream: false,
 					options: {},
 				},
+				timeout: AI_TIMEOUT,
 			});
 		});
 
@@ -561,6 +576,7 @@ describe('Ollama Node', () => {
 					stream: false,
 					options: {},
 				},
+				timeout: AI_TIMEOUT,
 			});
 		});
 
@@ -676,6 +692,7 @@ describe('Ollama Node', () => {
 						temperature: 0.1,
 					},
 				},
+				timeout: AI_TIMEOUT,
 			});
 		});
 	});
